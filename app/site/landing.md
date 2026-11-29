@@ -30,7 +30,8 @@ always in key and always evolving. Press REC again and the next piece follows on
 
 ## Quick start
 
-1. Open the [installer](install/) in Chrome or Edge on a computer, plug in the FM-1 by USB and follow the page.
+1. Open the [installer](install/) in Chrome or Edge on a computer, or Chrome on an Android phone, plug in the FM-1 by
+   USB and follow the page.
 2. It starts playing. **K1 to K4** set the four layers' levels.
 3. **REC** for a new piece; **held**, a new piece in the same key.
 4. **Hold HOME and turn K1 to K4** for the macros: MOOD, ACTIVITY, EVOLVE and DRIFT.

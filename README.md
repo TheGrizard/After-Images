@@ -38,7 +38,7 @@ Most FM-1 firmwares are instruments you play or program. After Images composes.
 ## Quick start
 
 1. **Install.** Open the [web installer](https://TheGrizard.github.io/After-Images/install/) in Chrome or Edge on a
-   computer, plug in the FM-1 by USB and follow the page. (Or download the `.fwsc` from
+   computer (or Chrome on an Android phone), plug in the FM-1 by USB and follow the page. (Or download the `.fwsc` from
    [Releases](https://github.com/TheGrizard/After-Images/releases) and use fm1-base's command-line installer,
    `tools/fm1_install.py`, which needs mido and python-rtmidi: `py -V:3.12 fm1_install.py after-images-X.Y.fwsc` on
    Windows, `python3 fm1_install.py ...` elsewhere.)

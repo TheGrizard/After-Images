@@ -56,7 +56,8 @@ REC and it writes a piece, then you steer it. This guide starts with a quick ref
 
 ## 2. Installing
 
-You need a computer with **Chrome or Edge** and a USB cable for the FM-1.
+You need **Chrome or Edge** on a computer, or **Chrome on an Android phone**, and a USB cable for the FM-1. iPhones
+and iPads can't install firmware: their browsers don't have Web MIDI.
 
 1. Open the [installer](../install/) and plug in the FM-1.
 2. Follow the page. It takes about a minute, and the FM-1 restarts into After Images.
@@ -354,8 +355,9 @@ range: a light tap plays softly, a firm one loud. A chord on a black key is as l
 
 - **CLOCK** sets where the tempo comes from: **INT** (its own), **IN** (following another device's clock), **OUT**
   (leading: sending its clock, start and stop) or **THRU** (following, as IN, and passing the clock, start and stop on
-  to USB and Bluetooth, never back where they came from). THRU links a chain: a drum machine into the TRS jack, After
-  Images following it, and Expectation Reality following both over Bluetooth.
+  to USB and Bluetooth, never back where they came from). The clock can come in over USB, the TRS jack or Bluetooth.
+  THRU links a chain: a drum machine into the TRS jack, After Images following it, and Expectation Reality following
+  both over Bluetooth. Follow one clock at a time: two arriving at once make the tempo jump.
 - **NOTES OUT** sends every layer's notes, each on its own channel, and the notes you play, so you can double the
   piece on other synths. It doesn't affect the clock.
 - **NOTES IN** decides what incoming notes play:
@@ -382,6 +384,19 @@ goes out over USB and Bluetooth.
 **Syncing to an Ableton Move.** Connect Move's USB-A port to the FM-1. On Move, set MIDI Sync to Out. On the FM-1, set
 CLOCK (ARP) to IN. Press play on Move: the FM-1 starts with it, follows its tempo (the screen shows, say, 116 BPM IN), and
 locks to its beats and bars. It stays locked through a new piece and a change of tempo.
+
+**Playing with Expectation Reality.** Expectation Reality is its percussion partner, made to follow After Images.
+Three ways to link them; on all three, After Images leads with CLOCK on **OUT** (or **THRU**, following something else
+in turn), and Expectation Reality follows:
+
+- **Bluetooth, no cables.** After Images' BT MIDI on **FIND ME**; on Expectation Reality, BT MIDI on **HOST**, choose
+  After Images' name (FM-1 and the four characters its BLUETOOTH page shows) under DEVICE, and turn CONNECT right.
+- **A USB MIDI host**, such as a CME H12MIDI Pro: both FM-1s into its host ports, After Images routed to Expectation
+  Reality in its app. It works on its own, with or without an iPad or computer on its computer port.
+- **An iPad or computer in the middle**, AUM say: route After Images' MIDI to Expectation Reality's.
+
+Turn **NOTES OUT** on (ARP, KNOB 2) if Expectation Reality should hear what After Images plays, as well as its
+clock. Record them both through an audio interface's inputs.
 
 **ARP a third time: USB AUDIO.** Plugged into a computer, the FM-1 shows up as a stereo audio input, so you can
 record it straight into your DAW.
@@ -441,15 +456,20 @@ FM-1 (Expectation Reality, say), no cable and no hub.
   an even level. To check what the keys read, play a few notes on that page and watch TOUCHED and PLAYED.
 - **Clipping in your DAW or AUM.** On USB AUDIO (ARP three times), set CONTROL to FIXED and turn GAIN down from 80.
 - **Crackles or pops.** Tap HOME and look at DROPS. If it rises when you hear them, the FM-1 is running out of time: try
-  fewer busy layers or less ACTIVITY. It also sheds notes by itself under heavy load.
+  fewer busy layers or less ACTIVITY. It works a moment ahead, so a single busy instant rides through, and it sheds notes
+  by itself under heavy load; only a long run of very busy moments drops.
 - **Crackles when another device sends it MIDI.** Check for a MIDI loop: with NOTES OUT on, if the other end (AUM, a
   DAW) sends the FM-1's own notes back to it, every note plays twice. Remove that route, or turn NOTES OUT off.
 - **A setting seems to do nothing.** Many settings act on the chosen layer: check which layer SEL has chosen (the page
   shows it in the layer's colour).
 - **It didn't remember my changes.** It saves a few seconds after you stop with PLAY. Switching off while it plays
   loses what changed since the last save.
-- **Not following the clock.** Check CLOCK (ARP) is set to IN, and that the other device sends clock as well as start and
-  stop. The tempo shows "IN" while it follows.
+- **Not following the clock.** Check CLOCK (ARP) is set to IN or THRU, and that the other device sends clock as well as
+  start and stop. The tempo shows "IN" while it follows.
+- **The tempo jumps about while following.** Two clocks are arriving at once (over USB and TRS, say): send just one.
+- **Bluetooth won't connect.** Check BT MIDI is on (FIND ME for an iPad, a Mac or an FM-1 on HOST to find it), and that
+  nothing else is already connected: Bluetooth holds one connection at a time. On HOST, keep the BLUETOOTH page up
+  while it looks.
 - **Going back.** The [installer](../install/) can put M-VAVE's firmware back, or any earlier After Images from the
   [releases](https://github.com/TheGrizard/After-Images/releases).
 - **Found a bug or have an idea?** [Open an issue](https://github.com/TheGrizard/After-Images/issues).

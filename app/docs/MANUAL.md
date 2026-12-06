@@ -37,7 +37,12 @@ REC and it writes a piece, then you steer it. This guide starts with a quick ref
 | HOME elsewhere | back home |
 | REC | a new piece, following on from the last |
 | REC held | a new piece in the same key and scale |
-| SEL held + REC | the chosen layer dealt afresh |
+| SEL held + REC | a new sound for the chosen layer |
+| EDIT held + REC | new sounds for all four layers |
+| SEQ held + REC | new sequencers for all four layers |
+| ENV held + REC | new envelopes and voices |
+| FX held + REC | new effects |
+| LFO held + REC | new MOTION and WARBLE |
 | OCT- / OCT+ | the keys' octave down or up; on a GLO page, back and forward through the pieces REC replaced |
 | SAVE | keep the piece |
 | ALGORITHM knob | step through saved pieces |
@@ -73,10 +78,26 @@ M-VAVE's own firmware back at any time, and you can go back to any earlier versi
 3. **Press REC** for a new piece. Each one has its own key, tempo, sounds, sequencers, effects, colours and name, and
    it follows on from the last one round the circle of fifths.
 4. **Hold REC** (about a second) for a new piece in the same key and scale.
+   To change just one part of the piece, hold a button and press REC (see below).
 5. **Hold HOME and turn K1 to K4** to steer the piece: MOOD, ACTIVITY, EVOLVE and DRIFT.
 6. **Liked an earlier piece?** Press GLO, then OCT- to step back through the pieces REC replaced, OCT+ forward again.
 7. **Press SAVE** to keep a piece. Turn the ALGORITHM knob to step through the ones you've saved.
 8. **Stop with PLAY before you switch off,** and wait a few seconds. It keeps the piece and your settings by itself.
+
+**Changing one part.** Hold one of these buttons and press REC: just that part is dealt anew, and everything else stays
+as it is: the key, the tempo, your levels, the octaves, the macros, and the other parts.
+
+| Hold, then REC | What's new |
+|---|---|
+| **SEL** | the chosen layer's sound: its engine, TONE, WEIGHT, ENTROPY, attack and release, and its VOICE page |
+| **EDIT** | all four layers' sounds: engine, TONE, WEIGHT and ENTROPY |
+| **SEQ** | all four layers' sequencers: type, density, rate and mutation, so new patterns |
+| **ENV** | all four layers' attack and release, and their VOICE pages (glide, legato, sweep, resonance) |
+| **FX** | the effects: REVERB, ECHO, CHORUS and DIRT, and every layer's sends to them |
+| **LFO** | MOTION (link, warp, flow, chaos) and WARBLE (the tape's wander, flutter, detune and wear) |
+
+Each is dealt the way your personality would deal a whole piece, and the screen says what changed. Didn't like it? GLO,
+then OCT- steps back to before.
 
 When you switch on, the sound fades in after about a second, once the FM-1 has read its volume knob, so it never
 blasts out with the knob turned down.

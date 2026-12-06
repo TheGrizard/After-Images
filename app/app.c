@@ -666,14 +666,85 @@ static void new_piece(int keep_key)      /* REC: a new piece, a new key and scal
     }
 }
 
-static void new_layer(void)
+/* a part of the piece dealt anew, the rest kept: a whole piece dealt aside, as the personality would, and just that part
+ * taken from it. Held with REC:
+ *   SEL   the chosen layer's sound: its engine, TONE, WEIGHT, ENTROPY, attack and release, and its VOICE page
+ *   EDIT  every layer's SOUND page: engine, TONE, WEIGHT, ENTROPY
+ *   SEQ   every layer's sequencer: type, density, rate, mutation, and so its patterns
+ *   ENV   every layer's attack and release, and the VOICE pages (glide, legato, sweep, resonance)
+ *   FX    the effects: REVERB, ECHO, CHORUS, DIRT, and every layer's sends to them
+ *   LFO   MOTION (link, warp, flow, chaos) and WARBLE (the tape's wander, flutter, detune, wear)
+ * The key, the tempo, the levels, the octaves and the HOME macros always kept */
+enum { PART_SOUND, PART_EDIT, PART_SEQ, PART_ENV, PART_FX, PART_LFO };
+static int part_rolled;                          /* (the tests: which groups the last part's roll changed, a bit each:
+                                                  * 1 sounds, 2 envelopes and voices, 4 sequencers, 8 effects, 16 motion and
+                                                  * warble, 32 anything else: key, tempo, levels, octaves, macros) */
+static int part_groups(const Piece *a, const Piece *b)
 {
-    char s[40] = "";
-    piece_roll_layer(&set.cur, ui.sel, plat_ms() * 2654435761u ^ plat_ticks24() ^ (uint32_t)ui.sel);
+    int m = 0;
+    for (int i = 0; i < NUM_LAYERS; i++) {
+        const LayerP *x = &a->l[i], *y = &b->l[i];
+        if (x->engine != y->engine || x->tone != y->tone || x->weight != y->weight || x->weird != y->weird) m |= 1;
+        if (x->attack != y->attack || x->release != y->release || a->glide[i] != b->glide[i] || a->legato[i] != b->legato[i]
+            || a->sweep[i] != b->sweep[i] || a->reso[i] != b->reso[i]) m |= 2;
+        if (x->seq != y->seq || x->density != y->density || x->rate != y->rate || x->mutate != y->mutate || x->salt != y->salt) m |= 4;
+        if (a->s_rv[i] != b->s_rv[i] || a->s_echo[i] != b->s_echo[i] || a->s_grain[i] != b->s_grain[i] || a->s_dirt[i] != b->s_dirt[i]) m |= 8;
+        if (x->level != y->level || x->octave != y->octave) m |= 32;
+    }
+    if (a->reverb != b->reverb || a->echo != b->echo || a->grain != b->grain || a->dirt != b->dirt) m |= 8;
+    if (a->link != b->link || a->warp != b->warp || a->drift != b->drift || a->chaos != b->chaos || a->warble != b->warble
+        || a->flutter != b->flutter || a->detune != b->detune || a->wear != b->wear) m |= 16;
+    if (a->key != b->key || a->scale != b->scale || a->tempo != b->tempo || a->chord != b->chord || a->seed != b->seed
+        || a->mood != b->mood || a->motion != b->motion || a->evolve != b->evolve || a->weird != b->weird) m |= 32;
+    return m;
+}
+static void new_part(int part)
+{
+    static Piece d, was;                         /* (static: a Piece is large for the stack) */
+    char t[32] = "", s[40] = "";
+    int fx = set.pers == PERS_ANALYST ? fx_next() : -1, l = ui.sel;
+    uint32_t seed = (set.cur.seed * 1664525u + 1013904223u) ^ plat_ms() * 2654435761u ^ plat_ticks24() ^ (uint32_t)part * 0x9E37u;
+    hist_push();
+    d = set.cur; was = set.cur;
+    if (set.pers == PERS_ANALYST) piece_roll(&d, seed, 0, fx);
+    else fx = piece_roll_as(&d, seed, 0, set.pers);
+    Piece *p = &set.cur;
+    for (int i = 0; i < NUM_LAYERS; i++) {
+        LayerP *a = &p->l[i], *b = &d.l[i];
+        if (part == PART_EDIT || (part == PART_SOUND && i == l)) {
+            a->engine = b->engine; a->tone = b->tone; a->weight = b->weight; a->weird = b->weird;
+        }
+        if (part == PART_ENV || (part == PART_SOUND && i == l)) {
+            a->attack = b->attack; a->release = b->release;
+            p->glide[i] = d.glide[i]; p->legato[i] = d.legato[i]; p->sweep[i] = d.sweep[i]; p->reso[i] = d.reso[i];
+        }
+        if (part == PART_SEQ) {                  /* (the patterns grow from the piece's seed and the layer's salt) */
+            a->seq = b->seq; a->density = b->density; a->rate = b->rate; a->mutate = b->mutate; a->salt = b->salt;
+        }
+        if (part == PART_FX) { p->s_rv[i] = d.s_rv[i]; p->s_echo[i] = d.s_echo[i]; p->s_grain[i] = d.s_grain[i]; p->s_dirt[i] = d.s_dirt[i]; }
+    }
+    if (part == PART_FX) { p->reverb = d.reverb; p->echo = d.echo; p->grain = d.grain; p->dirt = d.dirt; }
+    if (part == PART_LFO) {
+        p->link = d.link; p->warp = d.warp; p->drift = d.drift; p->chaos = d.chaos;
+        p->warble = d.warble; p->flutter = d.flutter; p->detune = d.detune; p->wear = d.wear;
+    }
+    switch (part) {
+    case PART_SOUND: text_cat(t, LAYER_NAME[l]); text_cat(t, " NEW SOUND"); text_cat(s, ENGINE_NAME[p->l[l].engine]); break;
+    case PART_EDIT: text_cat(t, "NEW SOUNDS"); text_cat(s, "ALL FOUR LAYERS"); break;
+    case PART_SEQ: text_cat(t, "NEW SEQUENCERS"); text_cat(s, "ALL FOUR LAYERS"); break;
+    case PART_ENV: text_cat(t, "NEW ENVELOPES"); text_cat(s, "AND VOICES"); break;
+    case PART_FX: text_cat(t, "NEW EFFECTS"); if (fx >= 0 && fx < NUM_FX) text_cat(s, FX_NAME[fx]); break;
+    default: text_cat(t, "NEW MOTION"); text_cat(s, "AND WARBLE"); break;
+    }
+    part_rolled = part_groups(&was, &set.cur);
+    set.slot = 255;
     changed();
-    text_cat(s, SEQ_NAME[set.cur.l[ui.sel].seq]); text_cat(s, " + "); text_cat(s, ENGINE_NAME[set.cur.l[ui.sel].engine]);
-    pop(LAYER_NAME[ui.sel], "ANEW", LAYER_C[ui.sel]);
-    text_cat(ui.pop_3, s);
+    pop(t, s, part == PART_SOUND ? LAYER_C[l] : C_TXT);
+    if (part == PART_SEQ || part == PART_EDIT)   /* (the new ones, small, under: MARKOV, DRUNK, ...) */
+        for (int i = 0; i < NUM_LAYERS; i++) {
+            if (i) text_cat(ui.pop_3, " ");
+            text_cat(ui.pop_3, part == PART_SEQ ? SEQ_NAME[p->l[i].seq] : ENGINE_NAME[p->l[i].engine]);
+        }
 }
 
 static void hist_step(int d)
@@ -953,8 +1024,14 @@ static void input(void)
     if ((up >> B_HOME & 1u) && !ui.home_used) info();
     if (down >> B_SEL & 1u) ui.sel_used = 0;
     if ((up >> B_SEL & 1u) && !ui.sel_used) select_layer(ui.sel + 1);
-    if (down >> B_REC & 1u) {
-        if (btn >> B_SEL & 1u) { new_layer(); ui.sel_used = 1; ui.rec_t = 0; }
+    if (down >> B_REC & 1u) {                   /* (held with REC: SEL, EDIT, SEQ, ENV, FX or LFO, its part dealt anew,
+                                                  * the rest kept: new_part) */
+        if (btn >> B_SEL & 1u) { new_part(PART_SOUND); ui.sel_used = 1; ui.rec_t = 0; }
+        else if (btn >> B_EDIT & 1u) { new_part(PART_EDIT); ui.rec_t = 0; }
+        else if (btn >> B_SEQ & 1u) { new_part(PART_SEQ); ui.rec_t = 0; }
+        else if (btn >> B_ENV & 1u) { new_part(PART_ENV); ui.rec_t = 0; }
+        else if (btn >> B_FX & 1u) { new_part(PART_FX); ui.rec_t = 0; }
+        else if (btn >> B_LFO & 1u) { new_part(PART_LFO); ui.rec_t = 0; }
         else { ui.rec_t = plat_ms(); ui.rec_used = 0; }
     }
     if (ui.rec_t && (btn >> B_REC & 1u) && !ui.rec_used && plat_ms() - ui.rec_t >= 900u) { new_piece(1); ui.rec_used = 1; }
@@ -1612,14 +1689,16 @@ static void frame_box(int x, int y, int w, int h, uint16_t c)
 
 static void draw_popup(void)
 {
-    int wt = text_w(&FONT_S, ui.pop_t), ws = text_w(&FONT_M, ui.pop_s), w3 = ui.pop_3[0] ? text_w(&FONT_S, ui.pop_3) : 0;
+    const felucca_font_t *f3 = ui.pop_3[0] && text_w(&FONT_S, ui.pop_3) > 208 ? &FONT_XS : &FONT_S;   /* (a long third line, four
+                                                  * engines' names say: the smaller type) */
+    int wt = text_w(&FONT_S, ui.pop_t), ws = text_w(&FONT_M, ui.pop_s), w3 = ui.pop_3[0] ? text_w(f3, ui.pop_3) : 0;
     int w = wt > ws ? wt : ws; if (w3 > w) w = w3;
     w = clamp(w + 28, 120, 236);
     int h = ui.pop_3[0] ? 78 : 58, y0 = (PANEL_TOP - h) / 2 + 4;
     frame_box(120 - w / 2, y0, w, h, ui.pop_c);
     cv_text(120 - wt / 2, y0 + 7, &FONT_S, ui.pop_t, ui.pop_c);
     cv_text(120 - ws / 2, y0 + 25, &FONT_M, ui.pop_s, C_TXT);
-    if (ui.pop_3[0]) cv_text(120 - w3 / 2, y0 + 54, &FONT_S, ui.pop_3, C_SUB);
+    if (ui.pop_3[0]) cv_text(120 - w3 / 2, y0 + 54, f3, ui.pop_3, C_SUB);
 }
 
 static void draw_list(void)                 /* the saved pieces, around the one playing */
@@ -2026,6 +2105,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "usb_lvl")) *got = set.usb_lvl;
     else if (!strcmp(what, "key_vel")) *got = set.key_vel;
     else if (!strcmp(what, "bt_on")) *got = (int)BT_MODE;
+    else if (!strcmp(what, "rolled")) *got = part_rolled;
     else if (!strcmp(what, "thru")) *got = CLK_THRU;
     else if (!strcmp(what, "bt_state")) *got = plat_ble_state();
     else if (!strcmp(what, "bt_ready")) *got = btdev_ready();

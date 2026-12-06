@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MPL-2.0
+# a part dealt anew, the rest kept (held with REC): SEL the chosen layer's sound (1, 2), EDIT every layer's sound (1),
+# SEQ the sequencers (4), ENV the envelopes and voices (2), FX the effects (8), LFO motion and warble (16); never the
+# key, tempo, levels, octaves or macros (32)
+wait 2000
+press SEQ
+tap REC
+release SEQ
+wait 300
+expect rolled 4
+shot part_seq.png
+press FX
+tap REC
+release FX
+wait 300
+expect rolled 8
+press LFO
+tap REC
+release LFO
+wait 300
+expect rolled 16
+press ENV
+tap REC
+release ENV
+wait 300
+expect rolled 2
+press EDIT
+tap REC
+release EDIT
+wait 300
+expect rolled 1
+shot part_edit.png
+press SEL
+tap REC
+release SEL
+wait 300
+expect rolled <4
+expect rolled >0
+tap HOME
+wait 300

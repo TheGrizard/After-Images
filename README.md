@@ -59,7 +59,8 @@ Most FM-1 firmwares are instruments you play or program. After Images composes.
 | HOME held + K1 to K4 | the macros: **MOOD** (a tilt round 12 o'clock: left darker, longer and smoother with more sub, right brighter, shorter and crisper with GROUND the only bass; triads to sevenths to ninths), **ACTIVITY**, **EVOLVE** (how much the form changes), **DRIFT** (the ambient mixer: 0 keeps everything as set) |
 | REC | a new piece, in a key that follows on from the last |
 | REC held | a new piece in the same key and scale |
-| SEL held + REC | the chosen layer anew: a new sequencer and sound |
+| SEL held + REC | a new sound for the chosen layer |
+| EDIT / SEQ / ENV / FX / LFO held + REC | just that part dealt anew, for all four layers: sounds, sequencers, envelopes and voices, effects, or MOTION and WARBLE |
 | OCT- / OCT+ | the keys' octave, down or up (lit while shifted); on GLO's pages, back and forward through the pieces REC replaced |
 | SAVE / ALGORITHM | keep the piece (up to 16) / step through the saved ones |
 | PLAY | stop (it fades) and start |
